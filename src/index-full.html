@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五式游泳 3D 動作教學｜Five-Stroke 3D Swimming Coach</title>
+<meta name="description" content="蛙式、背式、蝶式、自由式與水下海豚潛泳 256 幀 3D 動作教學，中英雙語。256-frame 3D coaching for breaststroke, backstroke, butterfly, freestyle and underwater dolphin kick, in Traditional Chinese and English.">
+<style>
+  :root{--ink:#102a38;--muted:#3f5a68;--accent:#0a5f8a;--accent-ink:#084e73;
+        --play:#9a4a08;--warn-ink:#9a3b12;--warn-bg:#fdf3e7;
+        --card:#fff;--line:#c9d9e1;--ctrl-line:#6d8a9c;--bg:#f2f6f8;--chip-bg:#e6f0f5;--chip-ink:#173f52}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"PingFang TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6}
+  header,main,footer{max-width:1080px;margin:0 auto;padding-left:20px;padding-right:20px}
+  header{padding-top:28px}
+  .eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent-ink)}
+  h1{font-size:30px;line-height:1.25;margin:0 0 8px;letter-spacing:.01em}
+  .lede{margin:0;max-width:44em;font-size:16px;color:var(--muted)}
+  .lede strong{color:var(--ink)}
+  ol.steps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;padding:0;list-style:none}
+  ol.steps a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;
+    border:1px solid var(--ctrl-line);border-radius:999px;background:var(--card);
+    color:var(--accent-ink);font-size:14px;font-weight:700;text-decoration:none}
+  ol.steps a:hover{border-color:var(--accent)}
+  a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{
+    outline:3px solid var(--accent);outline-offset:2px}
+  details.spec{margin:12px 0 0;border-top:1px solid var(--line)}
+  details.spec summary{display:flex;align-items:center;min-height:44px;cursor:pointer;
+    font-size:14px;font-weight:700;color:var(--accent-ink)}
+  details.spec p{margin:0 0 8px;max-width:72em;font-size:13.5px;line-height:1.75;color:var(--muted)}
+  main{padding-top:16px;padding-bottom:32px}
+  .kicker{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.1em;color:var(--accent-ink)}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}
+  #langBtn{position:fixed;top:12px;right:14px;z-index:60;min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid var(--ctrl-line);color:var(--accent-ink);font-weight:700;box-shadow:0 2px 10px rgba(16,42,56,.18)}
+  html[lang="en"] body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  html[lang="en"] .glabel{flex-basis:8.5em}
+  button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--ctrl-line);
+         border-radius:10px;background:#f6fafc;color:var(--ink);cursor:pointer;font-size:15px}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+  .tabs button{font-size:17px;font-weight:700;padding:12px 8px}
+  #stage{position:relative;background:linear-gradient(180deg,#dff1fa 0%,#bfe3f5 55%,#8fcbe9 100%);
+         border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  #gl{display:block;width:100%;height:min(58vh,540px);touch-action:none}
+  #frameTag{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:var(--ink);
+            padding:6px 12px;border-radius:999px;font-weight:700;font-size:15px;pointer-events:none;max-width:calc(100% - 24px)}
+  #hint{position:absolute;bottom:10px;right:12px;background:rgba(255,255,255,.92);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;pointer-events:none}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;
+         padding:8px 16px 14px;margin-top:12px}
+  .group{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0 2px}
+  .group+.group{border-top:1px solid var(--line);margin-top:8px}
+  .glabel{flex:0 0 5.5em;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .group .spacer{flex:1}
+  #speedBtns{display:inline-flex;flex-wrap:wrap;gap:8px}
+  #playBtn{background:var(--play);color:#fff;border-color:var(--play);font-weight:700;min-width:104px}
+  #printBtn{border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:2px 0 0}
+  .ticks{position:relative;height:48px;margin-top:-6px}
+  .tick{position:absolute;transform:translateX(-50%);min-height:44px;min-width:44px;padding:2px 4px;
+        border:none;background:none;color:var(--muted);font-size:12.5px;font-weight:700;
+        line-height:1.2;text-align:center}
+  .tick:first-child{transform:translateX(-6%)}
+  .tick:last-child{transform:translateX(-94%)}
+  .tick span{display:block;font-size:11px;font-weight:400;white-space:nowrap}
+  .tick::before{content:"";display:block;width:2px;height:8px;background:var(--accent);margin:0 auto 2px}
+  .note:empty{display:none}
+  .note{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+  #caption{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);
+           border-radius:14px;padding:18px 20px;margin-top:12px}
+  #caption h3{margin:0 0 8px;font-size:16px;color:var(--muted);font-weight:700}
+  #caption .tip{font-size:19px;line-height:1.55;font-weight:700;margin:0 0 10px;max-width:40em}
+  #caption .meta{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0}
+  .chips-label{margin:14px 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--chip-bg);color:var(--chip-ink);border:1px solid var(--line);
+        border-radius:6px;padding:4px 10px;font-size:13px}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+               padding:20px 22px;margin-top:16px;scroll-margin-top:16px}
+  section.card h2{margin:0 0 12px;font-size:20px;line-height:1.35}
+  section.card ol{margin:0;padding-left:24px;line-height:1.75;font-size:15.5px;max-width:46em}
+  section.card ol li{margin:0 0 10px}
+  section.card ol li:last-child{margin-bottom:0}
+  #errCard{background:var(--warn-bg);border-color:#e5c39f}
+  #workoutCard{margin-top:36px}
+  #errCard .kicker{color:var(--warn-ink)}
+  #workoutBody,.rich{font-size:15.5px;line-height:1.7}
+  .rich p,.rich ol{max-width:46em}
+  .rich ol{padding-left:24px}
+  .rich ol li{margin:0 0 8px}
+  .rich h4,#workoutBody h4{margin:22px 0 8px;font-size:16.5px;color:var(--accent-ink)}
+  .rich h4:first-child,#workoutBody h4:first-child{margin-top:0}
+  .tblwrap{overflow-x:auto;margin:8px 0 4px;border:1px solid var(--line);border-radius:10px}
+  .rich table,#workoutBody table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+  .rich th,.rich td,#workoutBody th,#workoutBody td{padding:10px 12px;text-align:left;
+    vertical-align:top;border-bottom:1px solid var(--line);line-height:1.55}
+  .rich th,#workoutBody th{background:var(--accent);color:#fff;font-weight:700;white-space:nowrap}
+  .rich td:first-child,#workoutBody td:first-child{font-weight:700;color:var(--accent-ink)}
+  .rich tr:nth-child(even) td,#workoutBody tr:nth-child(even) td{background:#f4f9fb}
+  .rich tr:last-child td,#workoutBody tr:last-child td{border-bottom:none}
+  .rich figure{margin:0 0 16px}
+  .rich img.info{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+  .rich figcaption{color:var(--muted);font-size:13.5px;margin:8px 0 0;line-height:1.65;max-width:46em}
+  .bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:4px 0 12px;max-width:560px}
+  .bar i{display:block;height:100%}
+  #err{display:none;background:#fdecea;border:1px solid #e5a49b;color:#7c1d12;
+       border-radius:10px;padding:12px 16px;margin-top:16px;font-size:14.5px;white-space:pre-wrap}
+  footer{color:var(--muted);font-size:12.5px;padding-bottom:32px;line-height:1.7}
+  footer h2{font-size:14px;color:var(--ink);margin:0 0 6px}
+  footer a{color:var(--accent-ink)}
+  #print-area{display:none}
+  @media (max-width:640px){
+    header,main,footer{padding-left:14px;padding-right:14px}
+    header{padding-top:20px}
+    h1{font-size:24px}
+    .tabs{grid-template-columns:repeat(3,1fr)}
+    .tabs button{font-size:15.5px;padding:12px 2px}
+    header{padding-right:96px}
+    #gl{height:min(52vh,440px)}
+    .glabel{flex-basis:100%}
+    #caption{padding:16px}
+    #caption .tip{font-size:17.5px}
+    section.card{padding:16px}
+    section.card h2{font-size:18px}
+    .ticks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:auto;margin-top:4px}
+    .tick{position:static;transform:none;border:1px solid var(--ctrl-line);border-radius:8px;
+          background:#f6fafc;font-size:13px;padding:6px 2px}
+    .tick:first-child,.tick:last-child{transform:none}
+    .tick::before{display:none}
+    .tick span{white-space:normal}
+    .group .spacer{display:none}
+    ol.steps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+    ol.steps li{flex:0 0 auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+  @media print{
+    #langBtn{display:none!important}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-area{display:block;color:#000;font-size:12px;padding:8px}
+    #print-area h1{font-size:20px}
+    #print-area h2{font-size:16px;margin:18px 0 6px}
+    #print-area table{border-collapse:collapse;width:100%;margin-bottom:8px}
+    #print-area th,#print-area td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+    #print-area ol{line-height:1.6}
+    #print-area h2,#print-area h3{break-after:avoid}
+    #print-area tr{break-inside:avoid}
+    #print-area .tblwrap{overflow:visible;border:none}
+    #print-area .rich table,#print-area table{min-width:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
+  <p class="eyebrow" data-i18n="eyebrow">游泳教練課堂 · 五式 256 幀</p>
+  <h1 data-i18n="h1">蛙式・背式・蝶式・自由式・水下海豚潛泳 3D 動作教學</h1>
+  <p class="lede" data-i18n-html="lede">依課堂順序學習：<strong>先觀看示範，再拆解動作、糾正錯誤，最後按課表練習。</strong>選擇泳式，拖動進度或以慢動作播放，點擊 8 個關鍵相位刻度逐幀觀察；可拖動畫面旋轉視角。</p>
+  <nav aria-label="課堂順序" data-i18n-aria="navAria"><ol class="steps">
+    <li><a href="#demo" data-i18n="step1">1 示範</a></li>
+    <li><a href="#breakCard" data-i18n="step2">2 拆解動作</a></li>
+    <li><a href="#errCard" data-i18n="step3">3 常見錯誤</a></li>
+    <li><a href="#workoutCard" data-i18n="step4">4 自由式課表</a></li>
+    <li><a href="#biomechCard" data-i18n="step5">5 肌群與力學</a></li>
+    <li><a href="#fifthCard" data-i18n="stepFifth">進階 第五泳式</a></li>
+    <li><a href="#recordsCard" data-i18n="stepRecords">世界紀錄前三名</a></li>
+    <li><a href="#injuryCard" data-i18n="step6">6 傷患預防</a></li>
+  </ol></nav>
+</header>
+<main>
+  <section id="demo" aria-label="動作示範" data-i18n-aria="demoAria">
+  <p class="kicker" data-i18n="kicker1">步驟 1 · 觀看示範</p>
+  <div class="tabs" id="strokeTabs" role="group" aria-label="選擇泳式" data-i18n-aria="tabsAria">
+    <button data-stroke="breast" class="on">蛙式</button>
+    <button data-stroke="back">背式</button>
+    <button data-stroke="fly">蝶式</button>
+    <button data-stroke="free">自由式</button>
+    <button data-stroke="dolphin">海豚潛泳</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="frameTag" data-i18n="loading">載入中…</div>
+    <div id="hint" data-i18n="hint">拖動旋轉・雙指縮放</div>
+  </div>
+
+  <div class="panel">
+    <div class="group">
+      <span class="glabel" data-i18n="playLabel">播放</span>
+      <button id="prevBtn" aria-label="上一幀" data-i18n-aria="prevAria"><span data-i18n="prev">◀ 上一幀</span></button>
+      <button id="playBtn">暫停</button>
+      <button id="nextBtn" aria-label="下一幀" data-i18n-aria="nextAria"><span data-i18n="next">下一幀 ▶</span></button>
+      <span class="spacer"></span>
+      <span id="speedBtns">
+        <button data-speed="0.25">0.25×</button>
+        <button data-speed="0.5" class="on" data-i18n="slow">0.5× 慢動作</button>
+        <button data-speed="1">1×</button>
+        <button data-speed="2">2×</button>
+      </span>
+    </div>
+    <input type="range" id="scrub" min="0" max="25599" value="0" aria-label="動作進度" data-i18n-aria="scrubAria">
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <div id="caption">
+    <p class="kicker" data-i18n="capKicker">此幀觀察重點</p>
+    <h3 id="capTitle">—</h3>
+    <p class="tip" id="capTip">—</p>
+    <p class="meta" id="capMeta">—</p>
+    <p class="chips-label" id="chipsLabel" data-i18n="chipsLabel">實測角度與身體數據</p>
+    <div class="chips" id="capChips"></div>
+  </div>
+  <div class="panel">
+    <div class="group" id="viewBtns">
+      <span class="glabel" data-i18n="viewLabel">視角</span>
+      <button data-i18n="viewIso" data-view="iso" class="on">斜視</button>
+      <button data-i18n="viewSide" data-view="side">側面</button>
+      <button data-i18n="viewFront" data-view="front">正面</button>
+      <button data-i18n="viewTop" data-view="top">俯視</button>
+      <span class="spacer"></span>
+      <button id="printBtn" data-i18n="print">列印教學表</button>
+    </div>
+    <div class="group" id="organicBtns">
+      <span class="glabel" data-i18n="optLabel">輔助顯示</span>
+      <button data-opt="wet" data-i18n="optWet">濕皮膚・焦散</button>
+      <button data-opt="particles" data-i18n="optParticles">水花氣泡</button>
+      <button data-opt="guides" data-i18n="optGuides">推水力線・滾轉軸</button>
+      <button data-opt="skeleton" data-i18n="optSkeleton">171骨骨骼</button>
+      <button data-opt="ghost" data-i18n="optGhost">錯誤對照</button>
+    </div>
+    <div class="group" id="kickBtns" style="display:none">
+      <span class="glabel" data-i18n="kickLabelTitle">自由式打腿</span>
+      <button data-kick="6" class="on" data-i18n="kick6">六拍・衝刺加速</button>
+      <button data-kick="2" data-i18n="kick2">二拍・長距離省力</button>
+      <span class="note" id="kickLabel"></span>
+    </div>
+    <p class="note" id="ghostLabel"></p>
+    <p class="note" data-i18n="guidesNote">力線：橙色＝手、青色＝腳，箭頭指向推水反作用力（推進方向），長度隨手腳速度變化；紫線＝身體滾轉軸；橙色半透明影＝常見錯誤姿勢。水下海豚潛泳僅顯示腳部力線，雙手保持流線、不划水。</p>
+  </div>
+
+  </section>
+
+  <section class="card" id="breakCard">
+    <p class="kicker" data-i18n="kicker2">步驟 2 · 拆解動作</p>
+    <h2 id="breakTitle">動作拆解</h2>
+    <ol id="breakList"></ol>
+  </section>
+  <section class="card" id="errCard">
+    <p class="kicker" data-i18n="kicker3">步驟 3 · 糾正錯誤</p>
+    <h2 id="errTitle">常見錯誤</h2>
+    <ol id="errList"></ol>
+  </section>
+  <section class="card" id="tipCard">
+    <p class="kicker" data-i18n="kickerTip">教練總提示</p>
+    <h2 data-i18n="tipTitle">整體教學提示</h2>
+    <ol id="tipList"></ol>
+  </section>
+  <section class="card" id="workoutCard">
+    <p class="kicker" data-i18n="kicker4">步驟 4 · 下水練習（自由式專項）</p>
+    <h2 data-i18n="workoutTitle">自由式變速專項課表：1800 米（精簡 1200 米／進階 2400 米）</h2>
+    <div id="workoutBody"></div>
+  </section>
+  <section class="card" id="biomechCard">
+    <p class="kicker" data-i18n="kicker5a">步驟 5A · 肌群與發力</p>
+    <h2 data-i18n="biomechTitle">四式肌群・推進力學資訊圖（原創圖）</h2>
+    <div class="rich" id="biomechBody"></div>
+  </section>
+  <section class="card" id="compareCard">
+    <p class="kicker" data-i18n="kicker5b">步驟 5B · 四式效率比較</p>
+    <h2 data-i18n="compareTitle">四式比較數據：速度／效率／能量／推進來源</h2>
+    <div class="rich" id="compareBody"></div>
+  </section>
+  <section class="card" id="fifthCard">
+    <p class="kicker" data-i18n="kickerFifth">進階 · 第五泳式</p>
+    <h2 data-i18n="fifthTitle">第五泳式：水下海豚潛泳（Underwater Dolphin Kick）</h2>
+    <div class="rich" id="fifthBody"></div>
+  </section>
+  <section class="card" id="recordsCard">
+    <p class="kicker" data-i18n="kickerRecords">世界紀錄 · 長池 50 米</p>
+    <h2 data-i18n="recordsTitle">四式世界紀錄前三名：時間・泳手・國家</h2>
+    <div class="rich" id="recordsBody"></div>
+  </section>
+  <section class="card" id="injuryCard">
+    <p class="kicker" data-i18n="kicker6">步驟 6 · 持續訓練</p>
+    <h2 data-i18n="injuryTitle">傷患預防：常見問題與陸上練習</h2>
+    <div class="rich" id="injuryBody"></div>
+  </section>
+  <div id="err"></div>
+</main>
+<footer>
+  <details class="spec">
+    <summary data-i18n="specSummary">技術規格與版本說明（256 幀・骨骼・貼圖・校準）</summary>
+    <p><span id="specBody"></span></p>
+  </details>
+  <h2 data-i18n="footerTitle">角度定義、安全與授權</h2>
+  <span id="footerIntro"></span><br>
+  <span data-i18n="licenseIntro">授權聲明（英文原文為準）：</span>3D swimmer model and freestyle animation based on
+  <a href="https://github.com/rene78/Swim3D">Swim3D</a> by René (rene78),
+  licensed under the <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html">GNU Lesser General Public License v2.1 (LGPL-2.1)</a>.
+  Base mesh: “Free Base Mesh” by angelaxiotis (<a href="https://skfb.ly/YZ9Z">https://skfb.ly/YZ9Z</a>),
+  licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.
+  Modifications (2026-12-31 to 2027-01-01): added breaststroke/backstroke/butterfly, reworked freestyle, and added a runtime-derived underwater dolphin kick clip (streamline-locked arms, traveling-wave trunk/legs, depth profile and breakout) with bilingual Traditional Chinese/English interface and world-record tables as
+  256-frame animations, full Rigify DEF rig (171 deform joints, 918-bone source), corrective/muscle morphs (41), muscle/skin textures, fine-v2 wet-skin/water/foam layer, teaching interface, freestyle roll-breathing retimed (2027-01-01), freestyle 6-beat kick recalibrated to diagonal-entry grid + added 2-beat kick clip (2027-01-01), biomechanics calibration (EVF elbow swivel, back unit roll hip +-41deg, breast narrow-knee whip, fly traveling-wave two-kick rebuild) + original infographics/comparison/underwater-dolphin/injury-prevention sections (2027-01-01).
+  Corresponding source (modified Swimmer.blend and frontend source) is provided with this
+  file’s distribution under LGPL-2.1. No warranty (LGPL-2.1 §§15–16).
+</footer>
+<div id="print-area"></div>
+
+<script src="./data256.js"></script>
+<script src="./model62.js"></script>
+<script src="./bundle62.js"></script>
+<script>
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (window.__state && window.__state.playing) document.getElementById("playBtn").click();
+  if (window.__opt && window.__opt.particles) document.querySelector('[data-opt="particles"]').click();
+}
+</script>
+</body>
+</html>
